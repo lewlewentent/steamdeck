@@ -93,4 +93,130 @@
 </head>
 <body>
 
-<div class="header
+<div class="header">
+  <div>
+    <h1>SD Card Index</h1>
+    <span id="status">Loading...</span>
+  </div>
+  <input type="text" id="search" placeholder="Search games, themes, or card #..." autofocus>
+</div>
+
+<table id="cardTable">
+  <thead>
+    <tr>
+      <th style="text-align:center;">Card</th>
+      <th>Card Theme</th>
+      <th>Games</th>
+    </tr>
+  </thead>
+  <tbody id="tableBody"></tbody>
+</table>
+
+<script>
+  const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQgEcBNePy-URzWVbSiSBrbXRCPBK7i7pxyyOBjoExvveWsg3rBRTLW9l5lk6DwLG8_fVnAnVUf98rD/pub?gid=403948519&single=true&output=csv";
+  const CACHE_KEY = "sd_cards_csv_cache";
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let current = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      const next = text[i + 1];
+
+      if (char === '"') {
+        if (inQuotes && next === '"') {
+          current += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (char === ',' && !inQuotes) {
+        row.push(current.trim());
+        current = '';
+      } else if ((char === '\n' || char === '\r') && !inQuotes) {
+        if (char === '\r' && next === '\n') i++;
+        row.push(current.trim());
+        if (row.some(cell => cell !== '')) rows.push(row);
+        row = [];
+        current = '';
+      } else {
+        current += char;
+      }
+    }
+    if (current || row.length) {
+      row.push(current.trim());
+      if (row.some(cell => cell !== '')) rows.push(row);
+    }
+    return rows;
+  }
+
+  function renderTable(csvText, statusLabel) {
+    const status = document.getElementById('status');
+    const tbody = document.getElementById('tableBody');
+    const rows = parseCSV(csvText);
+    const dataRows = rows.slice(1); // Skip header row
+
+    tbody.innerHTML = '';
+
+    dataRows.forEach(cols => {
+      // Assumes layout: [0] Card, [1] Free (GB), [2] Card theme, [3] Games
+      const card = cols[0] || '';
+      const theme = cols[2] || '';
+      const games = cols[3] || '';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="card-num">${card}</td>
+        <td class="theme ${theme ? '' : 'empty'}">${theme || '—'}</td>
+        <td>${games}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    status.textContent = `${statusLabel} (${dataRows.length} cards)`;
+    filterTable();
+  }
+
+  async function loadSheet() {
+    const status = document.getElementById('status');
+    const cached = localStorage.getItem(CACHE_KEY);
+
+    if (cached) {
+      renderTable(cached, 'Cached');
+    }
+
+    try {
+      const res = await fetch(CSV_URL);
+      if (!res.ok) throw new Error('Network error');
+      const csvText = await res.text();
+      localStorage.setItem(CACHE_KEY, csvText);
+      renderTable(csvText, 'Live');
+    } catch (err) {
+      if (cached) {
+        status.textContent = `Offline cache (${document.querySelectorAll('#tableBody tr').length} cards)`;
+      } else {
+        status.textContent = 'Offline / Failed to load sheet';
+      }
+      console.error(err);
+    }
+  }
+
+  const search = document.getElementById('search');
+  function filterTable() {
+    const q = search.value.toLowerCase().trim();
+    const rows = document.querySelectorAll('#tableBody tr');
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.classList.toggle('hidden', q && !text.includes(q));
+    });
+  }
+
+  search.addEventListener('input', filterTable);
+  loadSheet();
+</script>
+
+</body>
+</html>
