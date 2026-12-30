@@ -162,10 +162,10 @@
     tbody.innerHTML = '';
 
     dataRows.forEach(cols => {
-      // Assumes layout: [0] Card, [1] Free (GB), [2] Card theme, [3] Games
+      // Layout: [0] Card, [1] Card theme, [2] Games
       const card = cols[0] || '';
-      const theme = cols[2] || '';
-      const games = cols[3] || '';
+      const theme = cols[1] || '';
+      const games = cols[2] || '';
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
