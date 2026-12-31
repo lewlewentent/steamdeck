@@ -117,6 +117,7 @@
       font-size: 1rem;
       padding: 40px 0;
       text-align: center;
+      grid-column: 1 / -1;
     }
   </style>
 </head>
@@ -137,14 +138,31 @@
     // CONFIG — Only edit this section!
     // ============================================================
     const CONFIG = {
+      // Title shown at the top of the page and in the browser tab
       title: "SD Card Index",
-      csvUrl: "PASTE_YOUR_PUBLISHED_GOOGLE_SHEET_CSV_URL_HERE",
+
+      // Search box placeholder text
+      searchPlaceholder: "Search games, themes, or cards...",
+
+      // Optional: change the highlight color (hex code)
+      accentColor: "#38bdf8",
+
+      // Direct CSV export URL from your Google Sheet (gid=1331590783)
+      // If this gets blocked by permissions, swap in your "Publish to web" .csv link:
+      // File -> Share -> Publish to web -> Choose sheet -> Comma-separated values (.csv)
+      csvUrl: "https://docs.google.com/spreadsheets/d/148ce1T6ga-6A-9OGfWelTtcoJZrg1GWG5XojVGWDSkY/export?format=csv&gid=1331590783",
+
+      // Local cache key (change if you rename/fork multiple versions)
       storageKey: "sd_card_index_cache_v1"
     };
     // ============================================================
 
     document.title = CONFIG.title;
     document.getElementById("page-title").textContent = CONFIG.title;
+    document.getElementById("search").placeholder = CONFIG.searchPlaceholder;
+    if (CONFIG.accentColor) {
+      document.documentElement.style.setProperty("--accent", CONFIG.accentColor);
+    }
 
     const statusDot = document.getElementById("status-dot");
     const statusText = document.getElementById("status-text");
@@ -201,6 +219,7 @@
       if (rows.length < 2) return [];
 
       const cards = [];
+      // Expects 3 columns in order: Card | Theme | Games (separated by commas, semicolons, or newlines)
       for (let i = 1; i < rows.length; i++) {
         const [card = "", theme = "", gamesRaw = ""] = rows[i];
         if (!card && !theme && !gamesRaw) continue;
@@ -250,12 +269,14 @@
         setStatus("offline", "Offline cache");
       }
 
-      // 2. Fetch fresh CSV in the background
+      // 2. Check if the user has configured their CSV URL yet
       if (!CONFIG.csvUrl || CONFIG.csvUrl.includes("PASTE_YOUR")) {
-        setStatus("offline", "Set csvUrl in CONFIG");
+        setStatus("offline", "Setup needed: paste csvUrl");
+        grid.innerHTML = `<div class="empty">Open <code>index.html</code> and paste your published Google Sheet CSV URL into <code>CONFIG.csvUrl</code>.</div>`;
         return;
       }
 
+      // 3. Fetch fresh CSV in the background
       try {
         const res = await fetch(CONFIG.csvUrl, { cache: "no-store" });
         if (!res.ok) throw new Error("Network error");
