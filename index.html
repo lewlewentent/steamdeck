@@ -38,6 +38,27 @@
 
     html {
       background: var(--bg);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 240, 255, 0.45) rgba(7, 9, 20, 0.9);
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(7, 9, 20, 0.9);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(0, 240, 255, 0.55), rgba(255, 42, 133, 0.55));
+      border-radius: 999px;
+      border: 2px solid rgba(7, 9, 20, 0.9);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, var(--cyan), var(--magenta));
     }
 
     body {
@@ -47,6 +68,7 @@
       padding: 24px 28px 36px;
       position: relative;
       overflow-x: hidden;
+      overflow-x: clip;
       background:
         radial-gradient(640px 360px at 14% 4%, rgba(0, 240, 255, 0.14), transparent 65%),
         radial-gradient(700px 380px at 88% 8%, rgba(255, 42, 133, 0.16), transparent 65%),
@@ -198,8 +220,8 @@
     /* Glowing Refresh Button */
     .refresh-btn {
       position: relative;
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
@@ -211,17 +233,20 @@
         linear-gradient(135deg, var(--cyan), var(--magenta)) border-box;
       color: var(--text);
       cursor: pointer;
+      outline: none;
       box-shadow:
         -3px 0 12px rgba(0, 240, 255, 0.22),
         3px 0 12px rgba(255, 42, 133, 0.24);
       transition: transform 0.14s ease, box-shadow 0.18s ease, color 0.15s ease;
     }
 
-    .refresh-btn:hover:not(:disabled) {
+    .refresh-btn:hover:not(:disabled),
+    .refresh-btn:focus-visible:not(:disabled) {
       color: var(--cyan);
       box-shadow:
-        -4px 0 16px rgba(0, 240, 255, 0.42),
-        4px 0 16px rgba(255, 42, 133, 0.42);
+        -4px 0 18px rgba(0, 240, 255, 0.5),
+        4px 0 18px rgba(255, 42, 133, 0.5),
+        0 0 0 2px rgba(0, 240, 255, 0.45);
       transform: translateY(-1px);
     }
 
@@ -235,8 +260,8 @@
     }
 
     .refresh-btn svg {
-      width: 20px;
-      height: 20px;
+      width: 21px;
+      height: 21px;
     }
 
     .refresh-btn.spinning svg {
@@ -258,15 +283,16 @@
 
     #search {
       width: 100%;
-      height: 48px;
-      padding: 0 78px 0 18px;
+      height: 50px;
+      padding: 0 86px 0 18px;
       border-radius: 10px;
       border: 1.5px solid rgba(0, 240, 255, 0.62);
       background: var(--surface-input);
       color: var(--text);
       font-family: var(--font-ui);
-      font-size: 0.98rem;
+      font-size: 1rem;
       letter-spacing: 0.01em;
+      cursor: text;
       outline: none;
       box-shadow: 0 0 16px rgba(0, 240, 255, 0.12), inset 0 0 18px rgba(0, 240, 255, 0.04);
       transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
@@ -276,10 +302,15 @@
       color: var(--muted);
     }
 
-    #search:focus {
+    #search:hover {
+      border-color: rgba(0, 240, 255, 0.88);
+    }
+
+    #search:focus,
+    #search:focus-visible {
       border-color: var(--cyan);
       background: rgba(12, 17, 36, 0.96);
-      box-shadow: 0 0 22px rgba(0, 240, 255, 0.3), inset 0 0 18px rgba(0, 240, 255, 0.07);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.35), inset 0 0 18px rgba(0, 240, 255, 0.07);
     }
 
     #search::-webkit-search-cancel-button {
@@ -300,12 +331,12 @@
 
     #clear-search {
       position: absolute;
-      right: 42px;
+      right: 44px;
       top: 50%;
       transform: translateY(-50%);
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
@@ -313,64 +344,72 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      outline: none;
     }
 
     #clear-search.visible {
       display: inline-flex;
     }
 
-    #clear-search:hover {
+    #clear-search:hover,
+    #clear-search:focus-visible {
       color: var(--magenta);
-      border-color: rgba(255, 42, 133, 0.45);
+      border-color: rgba(255, 42, 133, 0.65);
       background: var(--magenta-soft);
+      box-shadow: 0 0 12px rgba(255, 42, 133, 0.25);
     }
 
     #clear-search svg {
-      width: 15px;
-      height: 15px;
+      width: 16px;
+      height: 16px;
     }
 
-    /* Filter Pills */
+    /* Filter Pills — wrapped on Deck/desktop so no sideways scrolling needed */
     .pills {
       display: flex;
+      flex-wrap: wrap;
       gap: 10px;
-      overflow-x: auto;
-      padding: 4px 2px 8px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255, 42, 133, 0.4) transparent;
+      padding: 2px 2px 4px;
     }
 
     .pill {
       flex-shrink: 0;
-      height: 36px;
-      padding: 0 16px;
+      height: 40px;
+      padding: 0 18px;
       border-radius: 999px;
       border: 1.5px solid rgba(255, 42, 133, 0.62);
       background: rgba(19, 14, 34, 0.72);
       color: var(--text-soft);
       font-family: var(--font-mono);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       cursor: pointer;
+      outline: none;
       white-space: nowrap;
       box-shadow: 0 0 10px rgba(255, 42, 133, 0.14);
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
     }
 
-    .pill:hover {
+    .pill:hover,
+    .pill:focus-visible {
       border-color: var(--magenta);
       background: var(--magenta-soft);
       color: #ffffff;
-      box-shadow: 0 0 14px rgba(255, 42, 133, 0.34);
+      box-shadow: 0 0 16px rgba(255, 42, 133, 0.42), 0 0 0 2px rgba(255, 42, 133, 0.28);
+      transform: translateY(-1px);
     }
 
     .pill.active {
       border-color: var(--cyan);
       background: var(--cyan-soft);
       color: #ffffff;
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.38), inset 0 0 10px rgba(0, 240, 255, 0.18);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.4), inset 0 0 10px rgba(0, 240, 255, 0.2);
+    }
+
+    .pill.active:focus-visible {
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.55), 0 0 0 2px rgba(0, 240, 255, 0.45);
     }
 
     /* Notice Banner */
@@ -457,10 +496,10 @@
 
     .card:hover {
       background: var(--surface-hover);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
       box-shadow:
-        -8px 0 26px rgba(0, 240, 255, 0.14),
-        8px 0 26px rgba(255, 42, 133, 0.15),
+        -8px 0 26px rgba(0, 240, 255, 0.16),
+        8px 0 26px rgba(255, 42, 133, 0.17),
         0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
@@ -508,11 +547,6 @@
       border-bottom: 1px solid rgba(124, 108, 214, 0.24);
     }
 
-    .card-theme.match {
-      color: var(--cyan);
-      text-shadow: 0 0 8px rgba(0, 240, 255, 0.35);
-    }
-
     .card-divider {
       height: 1px;
       background: rgba(124, 108, 214, 0.24);
@@ -542,7 +576,8 @@
 
     .chip:hover {
       border-color: var(--magenta);
-      box-shadow: 0 0 12px rgba(255, 42, 133, 0.3);
+      background: rgba(255, 42, 133, 0.12);
+      box-shadow: 0 0 12px rgba(255, 42, 133, 0.35);
     }
 
     .chip.match {
@@ -598,6 +633,13 @@
       body {
         padding: 16px 14px 28px;
       }
+      .pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 8px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 42, 133, 0.4) transparent;
+      }
       .card {
         padding: 16px;
       }
@@ -634,7 +676,7 @@
         <input
           type="search"
           id="search"
-          placeholder="Search games, themes, or cards..."
+          placeholder="Search games..."
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
@@ -670,7 +712,7 @@
       cardPrefix: "CARD ",
 
       // Search box placeholder text
-      searchPlaceholder: "Search games, themes, or cards...",
+      searchPlaceholder: "Search games...",
 
       // Primary and secondary neon accent colors (hex codes)
       primaryColor: "#00f0ff",
@@ -680,7 +722,7 @@
       // File -> Share -> Publish to web -> Choose your summary tab -> Comma-separated values (.csv)
       csvUrl: "https://docs.google.com/spreadsheets/d/13UFN_dAqtIKU6vvIPzW4S72hrBJdpreuAoU0WXYi2h4/export?format=csv&gid=403948519",
 
-      // Local cache key (bumped so Chromium drops older cached versions)
+      // Local cache key (kept at v4 so existing cached data stays intact)
       storageKey: "sd_card_index_cache_v4",
 
       // Fetch timeout (ms) before falling back cleanly to offline cache
@@ -950,40 +992,35 @@
       for (const c of allCards) {
         if (activeCardKey !== ALL_CARDS && c.key !== activeCardKey) continue;
 
-        const cardMatches = q !== "" && (
-          c.card.toLowerCase().includes(q) ||
-          c.displayTitle.toLowerCase().includes(q)
-        );
-        const themeMatches = q !== "" && c.theme.toLowerCase().includes(q);
         const gameHits = q !== ""
           ? c.games.filter(g => g.toLowerCase().includes(q)).length
           : 0;
 
-        if (q === "" || cardMatches || themeMatches || gameHits > 0) {
+        if (q === "" || gameHits > 0) {
           matchingHits += gameHits;
-          filtered.push({ card: c, cardMatches, themeMatches });
+          filtered.push(c);
         }
       }
 
       renderSummary(filtered.length, matchingHits, q);
 
       if (filtered.length === 0) {
-        gridEl.innerHTML = `<div class="empty">No matching cards, themes, or games for “${escapeHTML(searchInput.value.trim())}”.</div>`;
+        gridEl.innerHTML = `<div class="empty">No matching games for “${escapeHTML(searchInput.value.trim())}”.</div>`;
         return;
       }
 
-      gridEl.innerHTML = filtered.map(({ card: c, cardMatches, themeMatches }) => {
+      gridEl.innerHTML = filtered.map(c => {
         const gameChips = c.games.length === 0
           ? `<span class="no-games">// NO GAMES LISTED</span>`
           : c.games.map(g => {
               const isMatch = q !== "" && g.toLowerCase().includes(q);
-              const isDim = q !== "" && !cardMatches && !themeMatches && !isMatch;
+              const isDim = q !== "" && !isMatch;
               const cls = isMatch ? "chip match" : isDim ? "chip dim" : "chip";
               return `<span class="${cls}">${escapeHTML(g)}</span>`;
             }).join("");
 
         const middleRow = c.theme
-          ? `<div class="card-theme${themeMatches ? " match" : ""}">${escapeHTML(c.theme)}</div>`
+          ? `<div class="card-theme">${escapeHTML(c.theme)}</div>`
           : `<div class="card-divider"></div>`;
 
         return `
@@ -1089,6 +1126,14 @@
       activeCardKey = btn.dataset.key;
       render();
     });
+
+    // Convert vertical trackpad/mouse wheel into horizontal scroll when pills overflow on narrow viewports
+    pillsEl.addEventListener("wheel", e => {
+      if (pillsEl.scrollWidth > pillsEl.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        pillsEl.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
 
     refreshBtn.addEventListener("click", () => {
       fetchLatest(readCache());
